@@ -90,3 +90,42 @@ class MenuProduct(SQLModel, table=True):
         primary_key=True
     )
     quantity: int = Field(nullable=False)
+    
+
+
+class MenuAvailability(SQLModel, table=True):
+    __tablename__ = "menu_availability"
+
+    __table_args__ = (
+        CheckConstraint(
+            "weekday IS NULL OR weekday BETWEEN 0 AND 6",
+            name="check_weekday"
+        ),
+        CheckConstraint(
+            """
+            (start_date IS NULL AND end_date IS NULL)
+            OR
+            (start_date IS NOT NULL AND end_date IS NOT NULL
+             AND start_date <= end_date)
+            """,
+            name="check_availability_dates"
+        ),
+        CheckConstraint(
+            "weekday IS NOT NULL OR start_date IS NOT NULL",
+            name="check_availability_not_empty"
+        ),
+    )
+
+    id: int | None = Field(default=None, primary_key=True)
+    menu_id: int = Field(foreign_key="menus.id", nullable=False)
+    weekday: int | None = Field(default=None)
+    start_date: date | None = Field(default=None)
+    end_date: date | None = Field(default=None)
+    
+    
+    
+class ClosureDay(SQLModel, table=True):
+    __tablename__ = "closure_days"
+
+    closed_date: date = Field(primary_key=True)
+    reason: str | None = Field(default=None)
