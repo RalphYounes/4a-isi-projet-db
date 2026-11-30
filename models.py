@@ -27,3 +27,26 @@ class User(SQLModel, table=True):
         default_factory=lambda: datetime.now(timezone.utc),
         nullable=False
     )
+
+
+class Product(SQLModel, table=True):
+    __tablename__ = "products"
+
+    __table_args__ = (
+        CheckConstraint(
+            "price_cents >= 0",
+            name="check_product_price"
+        ),
+        CheckConstraint(
+            "stock_quantity >= 0",
+            name="check_product_stock"
+        ),
+    )
+
+    id: int | None = Field(default=None, primary_key=True)
+    name: str = Field(nullable=False)
+    description: str | None = Field(default=None)
+    price_cents: int = Field(nullable=False)
+    stock_quantity: int = Field(default=0, nullable=False)
+    is_available: bool = Field(default=True, nullable=False)
+    is_active: bool = Field(default=True, nullable=False)
