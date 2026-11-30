@@ -50,3 +50,20 @@ class Product(SQLModel, table=True):
     stock_quantity: int = Field(default=0, nullable=False)
     is_available: bool = Field(default=True, nullable=False)
     is_active: bool = Field(default=True, nullable=False)
+
+
+class Menu(SQLModel, table=True):
+    __tablename__ = "menus"
+
+    __table_args__ = (
+        CheckConstraint(
+            "price_cents >= 0",
+            name="check_menu_price"
+        ),
+    )
+
+    id: int | None = Field(default=None, primary_key=True)
+    name: str = Field(nullable=False)
+    description: str | None = Field(default=None)
+    price_cents: int = Field(nullable=False)
+    is_active: bool = Field(default=True, nullable=False)
