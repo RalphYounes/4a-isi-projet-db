@@ -86,3 +86,7 @@ with Session(engine) as session:
         session.delete(product)
         session.commit()
 
+    from sqlmodel import Session, select
+
+    statement = select(Product)
+    products = session.exec(statement).all()
