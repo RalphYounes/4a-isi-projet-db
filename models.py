@@ -1,4 +1,5 @@
-from datetime import datetime, timezone
+
+from datetime import date, datetime, timezone
 from sqlmodel import SQLModel, Field
 from sqlalchemy import CheckConstraint
 
@@ -10,6 +11,10 @@ class User(SQLModel, table=True):
         CheckConstraint(
             "role IN ('user', 'admin')",
             name="check_user_role"
+        ),
+        CheckConstraint(
+            "length(trim(username)) > 0",
+            name="check_username_not_empty"
         ),
     )
 
