@@ -129,3 +129,71 @@ class ClosureDay(SQLModel, table=True):
 
     closed_date: date = Field(primary_key=True)
     reason: str | None = Field(default=None)
+    
+    
+    
+class Reservation(SQLModel, table=True):
+    __tablename__ = "reservations"
+
+    __table_args__ = (
+        CheckConstraint(
+            """
+            status IN (
+                'pending',
+                'collected',
+                'cancelled',
+                'no_show'
+            )
+            """,
+            name="check_reservation_status"
+        ),
+    )
+
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="users.id", nullable=False)
+    pickup_date: date = Field(nullable=False)
+    status: str = Field(default="pending", nullable=False)
+    created_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc),
+        nullable=False
+    )
+
+
+class ReservationItem(SQLModel, table=True):
+    __tablename__ = "reservation_items"
+
+    __table_args__ = (
+        CheckConstraint(
+            "quantity > 0",
+            name="check_reservation_item_quantity"
+        ),
+        CheckConstraint(
+            "unit_price_cents >= 0",
+            name="check_reservation_item_price"
+        ),
+        CheckConstraint(
+            """
+            (product_id IS NOT NULL AND menu_id IS NULL)
+            OR
+            (product_id IS NULL AND menu_id IS NOT NULL)
+            """,
+            name="check_reservation_item_type"
+        ),
+    )
+
+    id: int | None = Field(default=None, primary_key=True)
+    reservation_id: int = Field(
+        foreign_key="reservations.id",
+        nullable=False
+    )
+    product_id: int | None = Field(
+        default=None,
+        foreign_key="products.id"
+    )
+    menu_id: int | None = Field(
+        default=None,
+        foreign_key="menus.id"
+    )
+    quantity: int = Field(nullable=False)
+    unit_price_cents: int = Field(nullable=False)
+    item_name_snapshot: str = Field(nullable=False)
