@@ -1,4 +1,3 @@
-
 from datetime import date, datetime, timezone
 from sqlmodel import SQLModel, Field
 from sqlalchemy import CheckConstraint
@@ -29,6 +28,7 @@ class User(SQLModel, table=True):
     )
 
 
+
 class Product(SQLModel, table=True):
     __tablename__ = "products"
 
@@ -52,6 +52,7 @@ class Product(SQLModel, table=True):
     is_active: bool = Field(default=True, nullable=False)
 
 
+
 class Menu(SQLModel, table=True):
     __tablename__ = "menus"
 
@@ -67,3 +68,25 @@ class Menu(SQLModel, table=True):
     description: str | None = Field(default=None)
     price_cents: int = Field(nullable=False)
     is_active: bool = Field(default=True, nullable=False)
+    
+  
+    
+class MenuProduct(SQLModel, table=True):
+    __tablename__ = "menu_products"
+
+    __table_args__ = (
+        CheckConstraint(
+            "quantity > 0",
+            name="check_menu_product_quantity"
+        ),
+    )
+
+    menu_id: int = Field(
+        foreign_key="menus.id",
+        primary_key=True
+    )
+    product_id: int = Field(
+        foreign_key="products.id",
+        primary_key=True
+    )
+    quantity: int = Field(nullable=False)
